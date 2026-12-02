@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordwright's Forge — a word game</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">⚒ WORDWRIGHT'S <span>FORGE</span></div>
+    <div class="top-mid">
+      <span id="chapterLabel">Chapter 1 — Barnaby Quill</span>
+      <span id="twistLabel" class="twist">LEARN THE FORGE</span>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="timerPill">⏱ 2:00</span>
+      <span class="pill score">SCORE <b id="scoreVal">0</b></span>
+      <span class="pill coins">◉ <b id="coinsVal">0</b></span>
+    </div>
+  </header>
+
+  <main id="board">
+    <section id="play">
+      <div id="patronCard">
+        <div class="patron-face" id="patronFace">✉</div>
+        <div class="patron-text">
+          <div class="patron-name"><span id="patronName">Barnaby Quill</span> <em id="patronTitle">the Postmaster</em></div>
+          <div class="patron-blurb" id="patronBlurb">“My letters arrive by the cartload, smith. Forge me words worth posting.”</div>
+          <div class="twist-line"><b>TWIST:</b> <span id="twistText"></span></div>
+        </div>
+        <div class="quota-box">
+          <div class="quota-label">QUOTA <b id="quotaVal">0 / 600</b></div>
+          <div class="bar"><div class="bar-fill" id="quotaFill"></div></div>
+          <div class="quota-note" id="quotaNote">Forge words to please the patron.</div>
+        </div>
+      </div>
+
+      <div id="oreRow">
+        <div class="ore-label">ORE WORD — forge from these letters</div>
+        <div id="oreTiles"></div>
+        <div class="ore-hint">Click a tile to type it · the glowing tile is the <b class="ember-word">EMBER LETTER</b> — words holding it score double</div>
+      </div>
+
+      <div id="guessRow">
+        <input id="guessInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               maxlength="10" placeholder="Type a word from the ore…" aria-label="Your word">
+        <button id="forgeBtn">⚒ FORGE</button>
+        <button id="clearBtn" title="Clear the word">✕</button>
+      </div>
+      <div id="feedback" class="good">Forge a word from LANTERN to begin.</div>
+
+      <div id="meters">
+        <div class="meter"><span class="meter-label">INK <b id="inkVal">12</b></span><div class="bar"><div class="bar-fill ink" id="inkFill"></div></div><span class="meter-note">each guess −1 · wrong −2</span></div>
+        <div class="meter"><span class="meter-label">CHAIN <b id="chainVal">×1</b></span><div class="bar"><div class="bar-fill chain" id="chainFill"></div></div><span class="meter-note">linked words share a letter</span></div>
+        <div class="meter"><span class="meter-label">WORDS <b id="wordsVal">0</b></span><div class="bar"><div class="bar-fill words" id="wordsFill"></div></div><span class="meter-note">forged this chapter</span></div>
+      </div>
+
+      <div id="forgedBox">
+        <div class="forged-label">FORGED WORDS <span id="forgedCount"></span></div>
+        <div id="forgedList"></div>
+      </div>
+    </section>
+
+    <aside id="sidebar">
+      <div class="side-block">
+        <h3>THE CAMPAIGN</h3>
+        <ol id="chapterList"></ol>
+      </div>
+      <div class="side-block">
+        <h3>YOUR RUNES</h3>
+        <div id="runeList"><span class="muted">No runes yet — buy them in the market between chapters.</span></div>
+      </div>
+      <div class="side-block">
+        <h3>BEST WORD</h3>
+        <div id="bestWord">—</div>
+      </div>
+      <div class="side-block howto-mini">
+        <h3>HOW TO PLAY</h3>
+        <p>Forge words from the <b>ore word</b> — each ore letter at most as often as it shows.</p>
+        <p>Words with the glowing <b class="ember-word">ember letter</b> score <b>×2</b>.</p>
+        <p>Consecutive words sharing a letter build a <b>chain up to ×5</b>.</p>
+        <p>Every guess drinks <b>ink</b>; a wrong guess drinks double. Out of ink or time, the chapter ends.</p>
+        <p>Meet the patron's <b>quota</b>, then spend coins on runes in the market.</p>
+        <p class="keys">Keys: <b>Enter</b> forge · <b>Esc</b> clear · <b>1–5</b> use a rune · <b>H</b> rules · <b>P</b> pause</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Title + full rules -->
+<div id="screen-title" class="overlay">
+  <div class="panel title-panel">
+    <div class="title-kicker">A WORD GAME PEOPLE WANT TO PLAY</div>
+    <h1>⚒ WORDWRIGHT'S<br>FORGE</h1>
+    <p class="tagline">Five patrons. Five ore words. One forge.<br>Forge words from the ore, chase the ember letter, and keep the chain burning.</p>
+    <div class="rules-grid">
+      <div class="rule"><b>1 · FORGE</b><span>Type words built from the ore word's letters — each letter at most as often as it appears.</span></div>
+      <div class="rule"><b>2 · EMBER</b><span>The glowing ember letter doubles a word's points (triples on Captain Brine's chapter).</span></div>
+      <div class="rule"><b>3 · CHAIN</b><span>Consecutive words sharing a letter raise the multiplier: ×2, ×3, ×4, ×5. A miss snaps it.</span></div>
+      <div class="rule"><b>4 · INK &amp; TIME</b><span>Every guess costs 1 ink, a wrong guess 2. Out of ink or time, the chapter ends.</span></div>
+      <div class="rule"><b>5 · QUOTA &amp; MARKET</b><span>Meet each patron's quota, earn coins, and buy runes — Wildcard, Inkwell, Ember Charm, Hourglass, Chain Oil.</span></div>
+      <div class="rule"><b>6 · THE BLITZ</b><span>Chapter 5 gives Master Aldous only 75 seconds — but every point counts double.</span></div>
+    </div>
+    <button id="startBtn" class="big-btn">⚒ LIGHT THE FORGE</button>
+    <div class="title-foot">Keyboard: type to forge · Enter to submit · Esc to clear · H for rules · P to pause</div>
+  </div>
+</div>
+
+<!-- Market between chapters -->
+<div id="screen-shop" class="overlay hidden">
+  <div class="panel shop-panel">
+    <div class="title-kicker" id="shopKicker">CHAPTER COMPLETE</div>
+    <h2 id="shopTitle">The Market of Runes</h2>
+    <p id="shopSummary" class="tagline"></p>
+    <div id="shopItems"></div>
+    <div class="shop-foot"><span id="shopCoins"></span><button id="nextChapterBtn" class="big-btn">NEXT CHAPTER →</button></div>
+  </div>
+</div>
+
+<!-- Chapter result -->
+<div id="screen-result" class="overlay hidden">
+  <div class="panel result-panel">
+    <div class="title-kicker" id="resultKicker">CHAPTER 1 COMPLETE</div>
+    <h2 id="resultTitle">The patron is pleased.</h2>
+    <div id="resultGrade">B</div>
+    <p id="resultDetail" class="tagline"></p>
+    <div id="resultButtons"><button id="resultContinueBtn" class="big-btn">CONTINUE →</button></div>
+  </div>
+</div>
+
+<!-- Final podium -->
+<div id="screen-finale" class="overlay hidden">
+  <div class="panel finale-panel">
+    <div class="title-kicker">THE FORGE GOES QUIET</div>
+    <h2>Master Aldous bows.</h2>
+    <p class="tagline" id="finaleSummary"></p>
+    <div id="podium"></div>
+    <div class="finale-stats" id="finaleStats"></div>
+    <button id="againBtn" class="big-btn">⚒ FORGE AGAIN</button>
+  </div>
+</div>
+
+<!-- Pause / rules -->
+<div id="screen-pause" class="overlay hidden">
+  <div class="panel">
+    <h2>Paused</h2>
+    <p class="tagline">The forge holds its breath. Press P or click below to keep forging.</p>
+    <button id="resumeBtn" class="big-btn">RESUME</button>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
